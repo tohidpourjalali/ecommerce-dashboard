@@ -17,6 +17,7 @@ import {
   X,
   Triangle,
 } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -49,6 +50,8 @@ const toolItems = [
 export function Sidebar({ open, onClose }: SidebarProps) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
+  // Product sub-menu open/close state (expanded by default, as in the design)
+  const [productOpen, setProductOpen] = useState(true);
 
   return (
     <>
@@ -109,45 +112,82 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               General
             </p>
             <ul className="mt-2 space-y-1">
-              {generalItems.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href="#"
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                      item.active
-                        ? "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
-                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                    )}
-                  >
+              {generalItems.map((item) => {
+                const itemClasses = cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  item.active
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                );
+                const content = (
+                  <>
                     <item.icon className="h-[18px] w-[18px]" />
-                    <span className="flex-1">{item.label}</span>
+                    <span className="flex-1 text-left">{item.label}</span>
                     {item.badge && (
                       <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
                         {item.badge}
                       </span>
                     )}
                     {item.expandable && (
-                      <ChevronDown className="h-4 w-4 text-slate-400" />
+                      <ChevronDown
+                        className={cn(
+                          "h-4 w-4 text-slate-400 transition-transform duration-300",
+                          productOpen && "rotate-180"
+                        )}
+                      />
                     )}
-                  </a>
-                  {item.expandable && (
-                    <ul className="ml-4 mt-1 space-y-1 border-l border-slate-100 pl-3 dark:border-slate-800">
-                      {productSubItems.map((sub) => (
-                        <li key={sub.label}>
-                          <a
-                            href="#"
-                            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                          >
-                            <sub.icon className="h-4 w-4" />
-                            {sub.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
+                  </>
+                );
+
+                return (
+                  <li key={item.label}>
+                    {item.expandable ? (
+                      <button
+                        onClick={() => setProductOpen((v) => !v)}
+                        aria-expanded={productOpen}
+                        aria-controls="product-submenu"
+                        className={itemClasses}
+                      >
+                        {content}
+                      </button>
+                    ) : (
+                      <a href="#" className={itemClasses}>
+                        {content}
+                      </a>
+                    )}
+
+                    {item.expandable && (
+                      <div
+                        id="product-submenu"
+                        className={cn(
+                          "grid transition-[grid-template-rows] duration-300 ease-in-out",
+                          productOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                        )}
+                      >
+                        <ul
+                          className={cn(
+                            "ml-4 space-y-1 overflow-hidden border-l border-slate-100 pl-3 dark:border-slate-800",
+                            productOpen && "mt-1"
+                          )}
+                        >
+                          {productSubItems.map((sub) => (
+                            <li key={sub.label}>
+                              <a
+                                href="#"
+                                tabIndex={productOpen ? 0 : -1}
+                                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                              >
+                                <sub.icon className="h-4 w-4" />
+                                {sub.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
